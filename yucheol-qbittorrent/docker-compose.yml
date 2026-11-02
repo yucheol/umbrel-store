@@ -1,0 +1,43 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: yucheol-qbittorrent_vpn_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+
+  vpn:
+    image: qmcgaw/gluetun:latest@sha256:4af0c804003481e100180e1f8d4d5e9c48163fedc0f88d061881b615aef9d183
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - 6881:6881/tcp
+      - 6881:6881/udp
+    volumes:
+      - ${APP_DATA_DIR}/data/gluetun:/gluetun
+    environment:
+      - VPN_SERVICE_PROVIDER=surfshark
+      - VPN_TYPE=openvpn
+      - OPENVPN_USER=${APP_QBITTORRENT_OPENVPN_USER}
+      - OPENVPN_PASSWORD=${APP_QBITTORRENT_OPENVPN_PASSWORD}
+      - SERVER_COUNTRIES=Japan
+      - FIREWALL_INPUT_PORTS=8080
+      - TZ=Asia/Seoul
+    restart: unless-stopped
+
+  qbittorrent:
+    image: linuxserver/qbittorrent:5.3.0@sha256:05c1454f9a32967affc1f34f67f8cc0cc57dd805dca45489fe797095a6286556
+    network_mode: "service:vpn"
+    depends_on:
+      - vpn
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Seoul
+      - WEBUI_PORT=8080
+    volumes:
+      - ${APP_DATA_DIR}/data/qbittorrent:/config
+    restart: unless-stopped

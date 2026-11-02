@@ -1,0 +1,58 @@
+manifestVersion: 1.1
+id: yucheol-qbittorrent
+icon: https://raw.githubusercontent.com/yucheol/umbrel-store/main/yucheol-qbittorrent/assets/icon.png
+storage:
+  dataRoot: data
+folderAccess:
+  - id: downloads
+    name: Downloads Folder
+    note: Select the download folder on the connected Synology share (the "download" folder). It will be available inside qBittorrent at /downloads with read-write access, so completed downloads land on the NAS exactly as before. Its "watch" subfolder can be set as the watch folder in qBittorrent's settings.
+    mounts:
+      - service: qbittorrent
+        targetPath: /downloads
+        readOnly: false
+category: files
+name: qBittorrent VPN
+version: "5.3.0-1"
+tagline: qBittorrent with all traffic routed through Surfshark VPN
+description: >-
+  qBittorrent bundled with Gluetun, so every byte of torrent traffic
+  leaves through a Surfshark OpenVPN tunnel (Japan), never through the
+  real connection. qBittorrent shares the VPN container's network: if
+  the tunnel drops, qBittorrent simply has no network at all, so the
+  real address cannot leak. This replaces the identical setup that used
+  to run in the Synology's Container Manager.
+
+
+  This package is maintained in a personal community app store.
+  qBittorrent's configuration lives in local app storage, while the
+  downloads themselves go to the folder you grant access to (for
+  example the Synology network share), available inside the app at
+  /downloads. The Surfshark OpenVPN credentials are NOT stored in this
+  repository: exports.sh reads them from two small files in the app
+  data folder on this Umbrel (see the app README).
+developer: qBittorrent / Gluetun
+website: https://www.qbittorrent.org/
+dependencies: []
+repo: https://github.com/qbittorrent/qBittorrent
+support: https://github.com/qbittorrent/qBittorrent/issues
+port: 8080
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+releaseNotes: >-
+  Initial packaging: qBittorrent 5.3.0 (linuxserver image, libtorrent
+  v2) behind Gluetun (digest-pinned), Surfshark OpenVPN, Japan
+  servers, ported from the Synology Container Manager setup. The
+  Umbrel proxy login is disabled because qBittorrent has its own WebUI
+  login (same choice as Komga). Two things are untested until the
+  first real install on this Umbrel: whether umbreld passes the
+  /dev/net/tun device and NET_ADMIN capability through to the app,
+  and whether exports.sh can read the credential files from the app
+  data folder as written. If the second fails, the fallback is to put
+  the credentials into the installed copy of docker-compose.yml
+  directly. Both container services run as root (linuxserver/Gluetun
+  convention), so the root-owned app data folder problem that 2FAuth
+  needed a pre-start hook for does not apply here.
+torOnly: false
