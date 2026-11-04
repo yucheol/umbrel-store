@@ -1,0 +1,35 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: yucheol-markitdown_server_1
+      APP_PORT: 8070
+      PROXY_AUTH_ADD: "true"
+
+  server:
+    image: python:3.12-slim@sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30
+    restart: on-failure
+    environment:
+      - TZ=Asia/Seoul
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/data
+    working_dir: /data
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        STAMP=/data/.bootstrapped-0.1.9-1
+        if [ ! -f "$$STAMP" ]; then
+          echo "[markitdown] first-run setup: creating venv and installing packages (a few minutes)..."
+          python -m venv /data/venv
+          /data/venv/bin/pip install --no-cache-dir "markitdown[all]==0.1.9" "fastapi==0.162.0" "uvicorn[standard]==0.54.0" "python-multipart==0.0.33"
+          echo "[markitdown] installing optional tools (ffmpeg, exiftool)..."
+          apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg libimage-exiftool-perl > /dev/null 2>&1 || echo "[markitdown] optional tools skipped - document conversion still works"
+          echo "[markitdown] downloading web UI..."
+          python -c "import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/yucheol/umbrel-store/main/yucheol-markitdown/web/server.py', '/data/server.py')"
+          touch "$$STAMP"
+          echo "[markitdown] setup done."
+        fi
+        exec /data/venv/bin/uvicorn server:app --host 0.0.0.0 --port 8070

@@ -1,0 +1,49 @@
+manifestVersion: 1.1
+id: yucheol-markitdown
+icon: https://raw.githubusercontent.com/yucheol/umbrel-store/main/yucheol-markitdown/assets/icon.png
+storage:
+  dataRoot: data
+category: files
+name: MarkItDown
+version: "0.1.9-1"
+tagline: Convert documents and files to Markdown
+description: >-
+  MarkItDown is Microsoft's open-source utility that converts files -
+  PDF, Word, Excel, PowerPoint, HTML, images (EXIF metadata), audio,
+  EPUB and more - into clean Markdown text, the format AI tools read
+  best. This package wraps it in a simple web page: drop a file (or
+  paste a URL), get Markdown back, then download or copy it. Uploads
+  are converted and immediately discarded; nothing is stored.
+
+
+  This package is maintained in a personal community app store. It
+  runs on the official python:3.12-slim image: on first start it
+  installs MarkItDown into the app data folder and downloads its
+  one-file web UI from this repository, so the first launch takes a
+  few minutes and needs internet access; later starts are fast. The
+  Umbrel login gate stays ON because the converter has no login of
+  its own. Image OCR and AI image descriptions are not included -
+  images yield their EXIF metadata only.
+developer: Microsoft
+website: https://github.com/microsoft/markitdown
+dependencies: []
+repo: https://github.com/microsoft/markitdown
+support: https://github.com/microsoft/markitdown/issues
+port: 8070
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+releaseNotes: >-
+  Initial packaging: MarkItDown 0.1.9 (Microsoft, MIT) with a
+  one-file web UI written for this store. First start bootstraps a
+  Python venv with markitdown[all], FastAPI and uvicorn into the app
+  data folder, best-effort installs ffmpeg and ExifTool for audio
+  and image metadata, and fetches web/server.py from this repo;
+  the bootstrap stamp is ".bootstrapped-0.1.9-1", so a packaging
+  revision bump re-runs setup and refreshes the UI. Umbrel proxy
+  auth is ENABLED (PROXY_AUTH_ADD=true) because the app has no
+  login of its own - the opposite choice from Komga/qBittorrent,
+  which have their own logins. Container runs as root (python image
+  default), so no pre-start ownership hook is needed.
+torOnly: false
