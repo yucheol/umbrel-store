@@ -1,0 +1,34 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: yucheol-stash_stash_1
+      APP_PORT: 9999
+      PROXY_AUTH_ADD: "true"
+
+  stash:
+    image: stashapp/stash:v0.32.0
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "10"
+        max-size: "2m"
+    environment:
+      - STASH_STASH=/data/
+      - STASH_GENERATED=/generated/
+      - STASH_METADATA=/metadata/
+      - STASH_CACHE=/cache/
+      - STASH_BLOBS=/blobs/
+      - STASH_PORT=9999
+      - TZ=Asia/Seoul
+    # The /data mount itself is NOT declared here: it comes from the
+    # folderAccess grant in umbrel-app.yml (the Synology share folder
+    # the user selects at install time, mounted read-only at /data).
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/root/.stash
+      - ${APP_DATA_DIR}/data/metadata:/metadata
+      - ${APP_DATA_DIR}/data/cache:/cache
+      - ${APP_DATA_DIR}/data/blobs:/blobs
+      - ${APP_DATA_DIR}/data/generated:/generated

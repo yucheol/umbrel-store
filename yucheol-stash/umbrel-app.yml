@@ -1,0 +1,62 @@
+manifestVersion: 1.1
+id: yucheol-stash
+icon: https://raw.githubusercontent.com/yucheol/umbrel-store/main/yucheol-stash/assets/icon.png
+storage:
+  dataRoot: data
+folderAccess:
+  - id: media
+    name: Media Folder
+    note: Select the folder on the connected Synology share where your videos live. It will be available inside Stash at /data with read-only access - Stash scans and plays from it but never modifies your original files. Everything Stash itself creates (database, covers, previews) is kept in the app's local storage instead.
+    mounts:
+      - service: stash
+        targetPath: /data
+        readOnly: true
+category: media
+name: Stash
+version: "0.32.0-1"
+tagline: Organize and browse your personal video collection
+description: >-
+  Stash is a self-hosted web app that catalogues a personal video
+  collection as scenes linked to performers, studios and tags -
+  the model general media servers like Jellyfin handle poorly for
+  standalone clips. It identifies files by content hash (so renames
+  are tracked), finds re-encoded duplicates by perceptual hash,
+  generates screenshots and animated previews, and plays in the
+  browser with live transcoding. Metadata can be filled in from
+  StashDB and community scrapers, or by hand; neither is required.
+
+
+  This package is maintained in a personal community app store. It
+  runs the official stashapp/stash image. The media folder you grant
+  access to is mounted read-only at /data; the database, metadata,
+  covers and generated previews live in local app storage, and the
+  generated previews and transcodes can grow over time - check the
+  app data folder if the Umbrel disk fills up. (Note: the "Stash"
+  app in the official Umbrel store is a different, unrelated
+  product.)
+developer: stashapp
+website: https://stashapp.cc
+dependencies: []
+repo: https://github.com/stashapp/stash
+support: https://github.com/stashapp/stash/issues
+port: 9999
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+releaseNotes: >-
+  Initial packaging: Stash v0.32.0 (stashapp, AGPL-3.0), official
+  Docker image pinned by version tag. Umbrel proxy auth is ENABLED
+  (PROXY_AUTH_ADD=true) and Stash's own login should also be set in
+  its first-run setup wizard - two layers, because the library is
+  sensitive (the opposite choice from Komga/qBittorrent, which rely
+  on their own logins alone). The media mount is read-only by
+  design: Stash never writes to /data, everything it generates goes
+  to app storage. DLNA is not enabled (it would need host
+  networking). Container runs as root (the official image's
+  convention), so no pre-start ownership hook is needed. Untested
+  until first install: the read-only folderAccess mount, and HLS
+  playback plus task progress (websockets) through the app proxy -
+  if the proxy gets in the way, the fallback is PROXY_AUTH_ADD=false
+  with Stash's own login only.
+torOnly: false
