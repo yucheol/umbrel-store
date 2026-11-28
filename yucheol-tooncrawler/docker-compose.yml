@@ -23,6 +23,14 @@ services:
       - |
         set -e
         mkdir -p /data/app /data/downloads
+        STAMP=/data/.bootstrapped-1.0.2
+        if [ ! -f "$$STAMP" ]; then
+          echo "[tooncrawler] first-run setup: creating venv and installing curl_cffi (a few minutes)..."
+          python3 -m venv /data/venv
+          /data/venv/bin/pip install --no-cache-dir curl_cffi
+          touch "$$STAMP"
+          echo "[tooncrawler] setup done."
+        fi
         echo "[tooncrawler] fetching app code from the store repo..."
         if python3 -c "import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/yucheol/umbrel-store/main/yucheol-tooncrawler/app/main.py', '/data/app/main.py.new')"; then
           mv /data/app/main.py.new /data/app/main.py
@@ -33,4 +41,4 @@ services:
           echo "[tooncrawler] code download failed and no saved copy exists."
           exit 1
         fi
-        exec python3 /data/app/main.py
+        exec /data/venv/bin/python /data/app/main.py

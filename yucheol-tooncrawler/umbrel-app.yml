@@ -5,7 +5,7 @@ storage:
   dataRoot: data
 category: media
 name: Toon Crawler
-version: "1.0.1"
+version: "1.0.2"
 tagline: Archive webtoon episodes as CBZ from Gnuboard toon sites
 description: >-
   A small personal archiver for Gnuboard-based webtoon sites (the
@@ -19,8 +19,9 @@ description: >-
   The crawler reads the episode list and the image list that the
   site's own viewer uses, tries the mirror image host when the main
   one fails, and skips episodes that are already downloaded. It is a
-  single-file Python program using only the standard library, served
-  by the official python:3.12-slim image. On each start it downloads
+  single-file Python program served by the official python:3.12-slim
+  image; page and image fetches use curl_cffi with a Chrome TLS
+  fingerprint because the site resets plain-Python clients. On each start it downloads
   its program file from this repository into the app data folder and
   runs it from there, falling back to the saved copy if the download
   fails, so there is nothing to build.
@@ -40,13 +41,13 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 releaseNotes: >-
-  1.0.1 packaging fix. In 1.0.0 the compose bind-mounted the code
-  folder from the app folder into the container, but that folder
-  does not reach the container on umbrelOS, so the app failed with
-  "can't open file '/srv/app/main.py'". The program is now fetched
-  from this repository into the app data folder at start instead.
-  Downloads live under data/downloads in the app data folder.
-  Crawler code itself is unchanged from 1.0.0, which was verified
-  end to end against 11toon144 on 2026-11-29 (series parsing,
-  46-page episode download, CBZ packing).
+  1.0.2 fetcher fix. The site resets connections whose TLS
+  fingerprint looks like plain Python (verified 2026-11-29: a
+  browser on the same network and IP loads the site fine, while
+  the container's Python client was reset every time). All fetches
+  now go through curl_cffi with Chrome impersonation. First start
+  after this update builds a Python venv in the app data folder
+  and installs curl_cffi, which takes a few minutes; the bootstrap
+  stamp is ".bootstrapped-1.0.2". Downloads live under
+  data/downloads in the app data folder.
 torOnly: false

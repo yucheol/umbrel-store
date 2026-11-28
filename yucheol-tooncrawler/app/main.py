@@ -17,6 +17,13 @@ import urllib.request
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+try:
+    # Browser-impersonating HTTP client: some toon sites reset the
+    # connection when the TLS fingerprint looks like plain Python.
+    from curl_cffi import requests as _cffi
+except Exception:
+    _cffi = None
+
 DATA_DIR = os.environ.get("DATA_DIR", "/data")
 PORT = int(os.environ.get("PORT", "8099"))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -32,6 +39,11 @@ def fetch_bytes(url, referer=None, timeout=30):
     headers = {"User-Agent": UA}
     if referer:
         headers["Referer"] = referer
+    if _cffi is not None:
+        resp = _cffi.get(url, headers=headers, impersonate="chrome",
+                         timeout=timeout)
+        resp.raise_for_status()
+        return resp.content
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read()
