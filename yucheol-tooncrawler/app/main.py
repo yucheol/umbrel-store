@@ -2,8 +2,9 @@
 """Toon Crawler - personal webtoon episode archiver.
 
 Paste a series page URL from a Gnuboard-based toon site (11toon family),
-pick episodes, and they are saved as CBZ files into the data folder,
-ready to be added as a library in Komga or any comic reader.
+pick episodes, and they are saved as CBZ files - into the granted
+library folder when one is set (so Komga sees them right away),
+otherwise into the app data folder.
 
 Standard library only. No third-party packages.
 """
@@ -27,6 +28,7 @@ except Exception:
     CurlOpt = None
 
 DATA_DIR = os.environ.get("DATA_DIR", "/data")
+LIBRARY_DIR = os.environ.get("LIBRARY_DIR", "")
 PORT = int(os.environ.get("PORT", "8099"))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
@@ -96,6 +98,14 @@ def fetch_text(url, referer=None):
 def sanitize(name):
     name = re.sub(r'[\\/:*?"<>|]', "_", name).strip()
     return name or "untitled"
+
+
+def download_root():
+    """Where finished CBZs go: the granted library folder when it is
+    mounted (folderAccess), else the app data folder."""
+    if LIBRARY_DIR and os.path.isdir(LIBRARY_DIR):
+        return LIBRARY_DIR
+    return DATA_DIR
 
 
 def is_image(data):
@@ -174,7 +184,7 @@ def download_episode(job, series_title, ep):
     item = {"title": ep["title"], "state": "받는 중", "detail": ""}
     job["items"].append(item)
 
-    series_dir = os.path.join(DATA_DIR, sanitize(series_title))
+    series_dir = os.path.join(download_root(), sanitize(series_title))
     os.makedirs(series_dir, exist_ok=True)
     cbz_path = os.path.join(series_dir, sanitize(ep["title"]) + ".cbz")
     if os.path.exists(cbz_path):
@@ -246,10 +256,11 @@ def run_job(job, series_title, episodes):
 
 def list_library():
     out = []
-    if not os.path.isdir(DATA_DIR):
+    root = download_root()
+    if not os.path.isdir(root):
         return out
-    for series in sorted(os.listdir(DATA_DIR)):
-        sdir = os.path.join(DATA_DIR, series)
+    for series in sorted(os.listdir(root)):
+        sdir = os.path.join(root, series)
         if series.startswith(".") or not os.path.isdir(sdir):
             continue
         files = []
@@ -300,6 +311,7 @@ UI = """<!DOCTYPE html>
 <main>
   <h1>툰 크롤러</h1>
   <p class="sub">작품 페이지 주소를 넣으면 회차 목록을 불러오고, 고른 회차를 CBZ로 받아 둡니다.</p>
+  <p class="sub" id="storage"></p>
   <div class="row">
     <input type="text" id="url" placeholder="작품 페이지 주소 (예: https://www.11toon144.com/bbs/board.php?...)">
     <button id="load">회차 불러오기</button>
@@ -330,6 +342,16 @@ UI = """<!DOCTYPE html>
 <script>
 let episodes = [], seriesTitle = "", timer = null;
 const $ = id => document.getElementById(id);
+
+async function loadInfo() {
+  try {
+    const r = await fetch("api/info");
+    const info = await r.json();
+    $("storage").textContent = info.storage === "library"
+      ? "저장 위치: 라이브러리 폴더 (Komga와 같은 폴더에 바로 저장해요)"
+      : "저장 위치: 앱 내부 폴더 - 앱 설정에서 라이브러리 폴더 접근을 허용하면 그쪽에 저장해요.";
+  } catch (e) {}
+}
 
 async function loadLib() {
   const r = await fetch("api/library");
@@ -412,6 +434,7 @@ async function poll(id) {
   if (job.status === "끝") { clearInterval(timer); loadLib(); }
 }
 loadLib();
+loadInfo();
 </script>
 </body>
 </html>
@@ -445,6 +468,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        elif parsed.path == "/api/info":
+            active = bool(LIBRARY_DIR) and os.path.isdir(LIBRARY_DIR)
+            self.send_json({"storage": "library" if active else "local"})
         elif parsed.path == "/api/library":
             self.send_json(list_library())
         elif parsed.path.startswith("/api/jobs/"):
@@ -458,8 +484,9 @@ class Handler(BaseHTTPRequestHandler):
         elif parsed.path == "/api/file":
             qs = urllib.parse.parse_qs(parsed.query)
             rel = (qs.get("path") or [""])[0]
-            full = os.path.normpath(os.path.join(DATA_DIR, rel))
-            if not full.startswith(os.path.normpath(DATA_DIR)) or not os.path.isfile(full):
+            root = download_root()
+            full = os.path.normpath(os.path.join(root, rel))
+            if not full.startswith(os.path.normpath(root)) or not os.path.isfile(full):
                 self.send_json({"error": "파일이 없습니다."}, 404)
                 return
             size = os.path.getsize(full)
@@ -507,5 +534,5 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     os.makedirs(DATA_DIR, exist_ok=True)
     server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
-    print(f"toon-crawler listening on :{PORT}, data dir {DATA_DIR}", flush=True)
+    print(f"toon-crawler listening on :{PORT}, data dir {DATA_DIR}, download root {download_root()}", flush=True)
     server.serve_forever()
