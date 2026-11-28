@@ -1,0 +1,50 @@
+manifestVersion: 1.1
+id: yucheol-tooncrawler
+icon: https://raw.githubusercontent.com/yucheol/umbrel-store/main/yucheol-tooncrawler/assets/icon.png
+storage:
+  dataRoot: data
+category: media
+name: Toon Crawler
+version: "1.0.0"
+tagline: Archive webtoon episodes as CBZ from Gnuboard toon sites
+description: >-
+  A small personal archiver for Gnuboard-based webtoon sites (the
+  11toon family). Paste a series page URL, the app lists the episodes,
+  and the ones you pick are downloaded and packed as CBZ files - one
+  file per episode - into the app data folder. Downloaded episodes
+  can be grabbed straight from the app page, or the folder can be
+  pointed at a comic reader such as Komga.
+
+
+  The crawler reads the episode list and the image list that the
+  site's own viewer uses, tries the mirror image host when the main
+  one fails, and skips episodes that are already downloaded. It is a
+  single-file Python program using only the standard library, served
+  by the official python:3.12-slim image with the code mounted from
+  this app folder, so there is nothing to build and the first start
+  only pulls the Python image.
+
+
+  This package is maintained in a personal community app store. The
+  Umbrel login gate stays ON (PROXY_AUTH_ADD=true) because the app
+  has no login of its own. For personal archival use only.
+developer: yucheol
+website: https://github.com/yucheol/umbrel-store
+dependencies: []
+repo: https://github.com/yucheol/umbrel-store
+support: https://github.com/yucheol/umbrel-store
+port: 8099
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+releaseNotes: >-
+  Initial packaging: Toon Crawler 1.0.0, a one-file Python
+  (standard library only) web app written for this store. Verified
+  end to end against 11toon144 on 2026-11-29: series page parsing
+  (12 episodes), episode download (46 pages) and CBZ packing all
+  passed in a local run of the same code. The container run itself
+  (python:3.12-slim with ./app bind-mounted read-only) has not been
+  install-tested yet; if the app does not start, check its log for
+  the bind-mount path first.
+torOnly: false
