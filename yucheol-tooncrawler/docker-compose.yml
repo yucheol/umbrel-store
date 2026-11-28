@@ -10,6 +10,8 @@ services:
   web:
     image: python:3.12-slim
     restart: on-failure
+    dns:
+      - 192.168.100.103
     environment:
       - TZ=Asia/Seoul
       - DATA_DIR=/data/downloads

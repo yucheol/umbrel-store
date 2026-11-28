@@ -5,7 +5,7 @@ storage:
   dataRoot: data
 category: media
 name: Toon Crawler
-version: "1.0.3"
+version: "1.0.4"
 tagline: Archive webtoon episodes as CBZ from Gnuboard toon sites
 description: >-
   A small personal archiver for Gnuboard-based webtoon sites (the
@@ -41,14 +41,14 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 releaseNotes: >-
-  1.0.3 resolver fix. With curl_cffi the TLS reset is gone, but
-  libcurl's built-in resolver (c-ares) gets SERVFAIL from the
-  Docker embedded DNS in this setup, so pages failed with "Could
-  not resolve host" while the system resolver worked fine. The
-  app now resolves hostnames with the system resolver and hands
-  the addresses to libcurl directly (CURLOPT_RESOLVE). No new
-  dependencies; the 1.0.2 venv bootstrap is reused as is.
-  (1.0.2: fetches switched to curl_cffi with Chrome TLS
-  impersonation because the site resets plain-Python clients.
+  1.0.4 DNS fix, the actual root cause. The office Proxmox host
+  and the umbrelOS VM resolve through KT's DNS servers
+  (168.126.63.1), which fail lookups for this Korea-blocked
+  domain; that one fact produced every symptom seen so far
+  (SERVFAIL, resets, 000). LAN clients use the Pi-hole at
+  192.168.100.103 and resolve fine, so the web service now pins
+  dns: 192.168.100.103 in compose. (1.0.3: app resolves via the
+  system resolver and hands addresses to libcurl directly.
+  1.0.2: fetches use curl_cffi with Chrome TLS impersonation.
   Downloads live under data/downloads in the app data folder.)
 torOnly: false
