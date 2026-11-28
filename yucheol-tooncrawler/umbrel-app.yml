@@ -5,7 +5,7 @@ storage:
   dataRoot: data
 category: media
 name: Toon Crawler
-version: "1.0.2"
+version: "1.0.3"
 tagline: Archive webtoon episodes as CBZ from Gnuboard toon sites
 description: >-
   A small personal archiver for Gnuboard-based webtoon sites (the
@@ -41,13 +41,14 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 releaseNotes: >-
-  1.0.2 fetcher fix. The site resets connections whose TLS
-  fingerprint looks like plain Python (verified 2026-11-29: a
-  browser on the same network and IP loads the site fine, while
-  the container's Python client was reset every time). All fetches
-  now go through curl_cffi with Chrome impersonation. First start
-  after this update builds a Python venv in the app data folder
-  and installs curl_cffi, which takes a few minutes; the bootstrap
-  stamp is ".bootstrapped-1.0.2". Downloads live under
-  data/downloads in the app data folder.
+  1.0.3 resolver fix. With curl_cffi the TLS reset is gone, but
+  libcurl's built-in resolver (c-ares) gets SERVFAIL from the
+  Docker embedded DNS in this setup, so pages failed with "Could
+  not resolve host" while the system resolver worked fine. The
+  app now resolves hostnames with the system resolver and hands
+  the addresses to libcurl directly (CURLOPT_RESOLVE). No new
+  dependencies; the 1.0.2 venv bootstrap is reused as is.
+  (1.0.2: fetches switched to curl_cffi with Chrome TLS
+  impersonation because the site resets plain-Python clients.
+  Downloads live under data/downloads in the app data folder.)
 torOnly: false

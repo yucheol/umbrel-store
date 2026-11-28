@@ -10,6 +10,7 @@ Standard library only. No third-party packages.
 import json
 import os
 import re
+import socket
 import threading
 import time
 import urllib.parse
@@ -20,9 +21,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 try:
     # Browser-impersonating HTTP client: some toon sites reset the
     # connection when the TLS fingerprint looks like plain Python.
-    from curl_cffi import requests as _cffi
+    from curl_cffi import CurlOpt, requests as _cffi
 except Exception:
     _cffi = None
+    CurlOpt = None
 
 DATA_DIR = os.environ.get("DATA_DIR", "/data")
 PORT = int(os.environ.get("PORT", "8099"))
@@ -35,13 +37,51 @@ JOBS_LOCK = threading.Lock()
 
 # ---------------------------------------------------------------- helpers
 
+_DNS_CACHE = {}
+_DNS_TTL = 600
+
+
+def resolve_entries(url):
+    """libcurl's own resolver (c-ares) gets SERVFAIL from the Docker
+    embedded DNS in some setups, while the system resolver works.
+    Resolve here and hand the addresses to libcurl via CURLOPT_RESOLVE
+    so it never has to ask DNS itself."""
+    parts = urllib.parse.urlsplit(url)
+    host = parts.hostname
+    if not host:
+        return None
+    now = time.time()
+    cached = _DNS_CACHE.get(host)
+    if cached and now - cached[0] < _DNS_TTL:
+        return cached[1]
+    port = parts.port or (443 if parts.scheme == "https" else 80)
+    try:
+        infos = socket.getaddrinfo(host, port, socket.AF_INET,
+                                   socket.SOCK_STREAM)
+    except Exception:
+        return None
+    entries = []
+    for info in infos:
+        entry = f"{host}:{port}:{info[4][0]}"
+        if entry not in entries:
+            entries.append(entry)
+    if not entries:
+        return None
+    _DNS_CACHE[host] = (now, entries)
+    return entries
+
+
 def fetch_bytes(url, referer=None, timeout=30):
     headers = {"User-Agent": UA}
     if referer:
         headers["Referer"] = referer
     if _cffi is not None:
+        options = {}
+        entries = resolve_entries(url)
+        if entries:
+            options[CurlOpt.RESOLVE] = entries
         resp = _cffi.get(url, headers=headers, impersonate="chrome",
-                         timeout=timeout)
+                         timeout=timeout, curl_options=options)
         resp.raise_for_status()
         return resp.content
     req = urllib.request.Request(url, headers=headers)
