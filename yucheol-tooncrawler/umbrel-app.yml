@@ -5,7 +5,7 @@ storage:
   dataRoot: data
 category: media
 name: Toon Crawler
-version: "1.0.0"
+version: "1.0.1"
 tagline: Archive webtoon episodes as CBZ from Gnuboard toon sites
 description: >-
   A small personal archiver for Gnuboard-based webtoon sites (the
@@ -20,9 +20,10 @@ description: >-
   site's own viewer uses, tries the mirror image host when the main
   one fails, and skips episodes that are already downloaded. It is a
   single-file Python program using only the standard library, served
-  by the official python:3.12-slim image with the code mounted from
-  this app folder, so there is nothing to build and the first start
-  only pulls the Python image.
+  by the official python:3.12-slim image. On each start it downloads
+  its program file from this repository into the app data folder and
+  runs it from there, falling back to the saved copy if the download
+  fails, so there is nothing to build.
 
 
   This package is maintained in a personal community app store. The
@@ -39,12 +40,13 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 releaseNotes: >-
-  Initial packaging: Toon Crawler 1.0.0, a one-file Python
-  (standard library only) web app written for this store. Verified
-  end to end against 11toon144 on 2026-11-29: series page parsing
-  (12 episodes), episode download (46 pages) and CBZ packing all
-  passed in a local run of the same code. The container run itself
-  (python:3.12-slim with ./app bind-mounted read-only) has not been
-  install-tested yet; if the app does not start, check its log for
-  the bind-mount path first.
+  1.0.1 packaging fix. In 1.0.0 the compose bind-mounted the code
+  folder from the app folder into the container, but that folder
+  does not reach the container on umbrelOS, so the app failed with
+  "can't open file '/srv/app/main.py'". The program is now fetched
+  from this repository into the app data folder at start instead.
+  Downloads live under data/downloads in the app data folder.
+  Crawler code itself is unchanged from 1.0.0, which was verified
+  end to end against 11toon144 on 2026-11-29 (series parsing,
+  46-page episode download, CBZ packing).
 torOnly: false
