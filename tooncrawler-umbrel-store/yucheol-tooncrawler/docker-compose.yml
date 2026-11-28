@@ -1,0 +1,36 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: yucheol-tooncrawler_web_1
+      APP_PORT: 8099
+      PROXY_AUTH_ADD: "true"
+
+  web:
+    image: python:3.12-slim
+    restart: on-failure
+    environment:
+      - TZ=Asia/Seoul
+      - DATA_DIR=/data/downloads
+      - PORT=8099
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    working_dir: /data
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        mkdir -p /data/app /data/downloads
+        echo "[tooncrawler] fetching app code from the store repo..."
+        if python3 -c "import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/yucheol/umbrel-store/main/yucheol-tooncrawler/app/main.py', '/data/app/main.py.new')"; then
+          mv /data/app/main.py.new /data/app/main.py
+          echo "[tooncrawler] code is up to date."
+        elif [ -f /data/app/main.py ]; then
+          echo "[tooncrawler] code download failed; starting the saved copy."
+        else
+          echo "[tooncrawler] code download failed and no saved copy exists."
+          exit 1
+        fi
+        exec python3 /data/app/main.py
