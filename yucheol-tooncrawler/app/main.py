@@ -336,8 +336,6 @@ UI = """<!DOCTYPE html>
     <div class="job" id="job"></div>
   </div>
 
-  <h2>받은 만화</h2>
-  <div id="lib"></div>
 </main>
 <script>
 let episodes = [], seriesTitle = "", timer = null;
@@ -351,26 +349,6 @@ async function loadInfo() {
       ? "저장 위치: 라이브러리 폴더 (Komga와 같은 폴더에 바로 저장해요)"
       : "저장 위치: 앱 내부 폴더 - 앱 설정에서 라이브러리 폴더 접근을 허용하면 그쪽에 저장해요.";
   } catch (e) {}
-}
-
-async function loadLib() {
-  const r = await fetch("api/library");
-  const lib = await r.json();
-  $("lib").innerHTML = lib.length ? "" : '<p class="st">아직 받은 만화가 없습니다.</p>';
-  for (const s of lib) {
-    const h = document.createElement("h3");
-    h.textContent = s.series; h.style.margin = "14px 0 4px"; h.style.fontSize = "15px";
-    $("lib").appendChild(h);
-    for (const f of s.files) {
-      const d = document.createElement("div"); d.className = "file";
-      const a = document.createElement("a");
-      a.href = "api/file?path=" + encodeURIComponent(s.series + "/" + f.name);
-      a.textContent = f.name;
-      const sz = document.createElement("span"); sz.className = "sz";
-      sz.textContent = (f.size / 1048576).toFixed(1) + " MB";
-      d.append(a, sz); $("lib").appendChild(d);
-    }
-  }
 }
 
 $("load").onclick = async () => {
@@ -431,9 +409,8 @@ async function poll(id) {
     d.querySelector(".st").textContent = "- " + it.state + (it.detail ? " (" + it.detail + ")" : "");
     $("job").appendChild(d);
   }
-  if (job.status === "끝") { clearInterval(timer); loadLib(); }
+  if (job.status === "끝") { clearInterval(timer); }
 }
-loadLib();
 loadInfo();
 </script>
 </body>

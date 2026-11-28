@@ -13,7 +13,7 @@ folderAccess:
         readOnly: false
 category: media
 name: Toon Crawler
-version: "1.1.0"
+version: "1.1.1"
 tagline: Archive webtoon episodes as CBZ from Gnuboard toon sites
 description: >-
   A small personal archiver for Gnuboard-based webtoon sites (the
@@ -22,8 +22,7 @@ description: >-
   file per episode. Grant the app access to your comics library
   folder (the Synology folder Komga reads) in the app settings and
   episodes are saved straight into it, one folder per series;
-  without a granted folder they stay in the app data folder and can
-  be grabbed from the app page.
+  without a granted folder they stay in the app data folder.
 
 
   The crawler reads the episode list and the image list that the
@@ -51,13 +50,10 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 releaseNotes: >-
-  1.1.0 library folder saving. The app can now be granted access
-  to the comics library folder (folderAccess, the same mechanism
-  as the Komga package): grant it the Synology media/books folder
-  in the app settings and downloads are saved there directly, as
-  <series>/<episode>.cbz, ready for Komga's next scan. The app
-  page shows which storage is active. Without a granted folder
-  nothing changes - downloads stay in the app data folder.
-  (1.0.4: DNS pinned to the LAN Pi-hole 192.168.100.103 because
-  the hosts' KT DNS fails this blocked domain.)
+  1.1.1 small cleanup: the downloaded-comics list at the bottom
+  of the app page is gone - with library saving confirmed
+  working, the files live in the library folder and Komga is
+  the viewer, so the list was redundant. (1.1.0: folderAccess
+  library saving to the Synology media/books folder. 1.0.4: DNS
+  pinned to the LAN Pi-hole 192.168.100.103.)
 torOnly: false
